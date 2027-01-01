@@ -5207,3 +5207,348 @@ void OnChartEvent(const int id,const long &lparam,const double &dparam,const str
    else
       RestoreExecutionHistoryMarkers(g_scanner_rows[row].symbol);
   }
+
+
+You're right. We need to give GitHub Copilot **direct development instructions**, telling it exactly what to change in the EA, which conditions to code, when to open trades and how to execute orders. Not just explain a trading strategy.
+
+Use this instruction:
+
+\# GITHUB COPILOT DEVELOPMENT TASK\
+\# DAQUESTAR SPIKES — AUTOMATIC TRADE ENTRY ENGINE UPGRADE\
+\## BOOM AND CRASH M1 | COPYRIGHT: DAQUESTAR\
+\
+You are a senior MQL5 algorithmic trading developer. Modify my existing SNIPER GURU FX EA source code.\
+\
+\*\*YOUR TASK IS TO IMPLEMENT THE FOLLOWING TRADING LOGIC DIRECTLY INTO THE EA. DO NOT JUST EXPLAIN THE STRATEGY. WRITE THE ACTUAL MQL5 CODE.\*\*\
+\
+The EA currently displays moving averages and chart indicators but does not execute trades correctly. Fix the signal-to-order execution connection.\
+\
+Do not remove existing working features.\
+\
+\# TASK 1 — IMPLEMENT AUTOMATIC MARKET ANALYSIS\
+\
+On every incoming tick, monitor the current symbol.\
+\
+On every newly completed M1 candle:\
+1\. Update EMA 9, EMA 21, EMA 50 and EMA 200.\
+2\. Calculate ATR(14), RSI(14) and ADX(14).\
+3\. Identify the current trend.\
+4\. Detect pullbacks.\
+5\. Detect bullish and bearish rejection candles.\
+6\. Detect breakouts of confirmed swing levels.\
+7\. Calculate the predictive spike score.\
+8\. Check all trade entry conditions.\
+9\. Send an order immediately when a valid entry is confirmed.\
+\
+Do not require manual confirmation.\
+\
+\# TASK 2 — CODE THE BOOM BUY ENTRY ENGINE\
+\
+Only allow BUY orders on Boom symbols.\
+\
+Implement these four independent entry setups.\
+\
+\*\*SETUP A: EMA 9/21 PULLBACK BUY\*\*\
+\
+Required conditions:\
+\- EMA 9 > EMA 21.\
+\- EMA 21 > EMA 50.\
+\- EMA 50 > EMA 200.\
+\- EMA 9 is rising.\
+\- EMA 21 is rising.\
+\- ADX(14) is at least 20.\
+\- Price has pulled back towards EMA 9 or EMA 21.\
+\- The completed signal candle closes bullish.\
+\- The candle closes back above EMA 9.\
+\- The candle is not an already completed spike candle.\
+\
+Entry: BUY at the first available tick after the signal candle closes.\
+\
+\*\*SETUP B: EMA 50 PULLBACK BUY\*\*\
+\
+Required conditions:\
+\- EMA 9 > EMA 21.\
+\- EMA 21 > EMA 50.\
+\- EMA 50 > EMA 200.\
+\- Price reaches or approaches EMA 50 within 0.5 ATR.\
+\- A bullish rejection or bullish recovery candle forms.\
+\- The candle closes above EMA 21.\
+\- ADX(14) is at least 20.\
+\
+Entry: BUY on the next available tick.\
+\
+\*\*SETUP C: BULLISH BREAKOUT BUY\*\*\
+\
+Required conditions:\
+\- Bullish EMA alignment.\
+\- Price closes above the most recent confirmed swing high.\
+\- Breakout candle has a bullish real body.\
+\- Breakout body is at least 0.5 ATR.\
+\- ADX(14) is at least 20.\
+\- Price is not excessively extended from EMA 21.\
+\
+Entry: BUY on the next available tick after confirmation.\
+\
+\*\*SETUP D: PREDICTIVE BOOM SPIKE BUY\*\*\
+\
+Required conditions:\
+\- Predictive spike score >= 90/100.\
+\- EMA 9 > EMA 21.\
+\- EMA 21 > EMA 50.\
+\- The moving-average trend is bullish.\
+\- No actual upward spike has already occurred on the signal candle.\
+\- No opposite trend confirmation exists.\
+\
+Entry: BUY immediately when the qualifying pre-spike signal is confirmed, subject to broker execution and duplicate protection.\
+\
+Do not wait for the spike candle to close before entering a predictive spike trade.\
+\
+\# TASK 3 — CODE THE CRASH SELL ENTRY ENGINE\
+\
+Only allow SELL orders on Crash symbols.\
+\
+Implement the following four independent setups.\
+\
+\*\*SETUP A: EMA 9/21 PULLBACK SELL\*\*\
+\
+Required conditions:\
+\- EMA 9 < EMA 21.\
+\- EMA 21 < EMA 50.\
+\- EMA 50 < EMA 200.\
+\- EMA 9 is falling.\
+\- EMA 21 is falling.\
+\- ADX(14) is at least 20.\
+\- Price pulls back towards EMA 9 or EMA 21.\
+\- Completed signal candle closes bearish.\
+\- Candle closes back below EMA 9.\
+\- Candle is not an already completed downward spike.\
+\
+Entry: SELL at the first available tick after confirmation.\
+\
+\*\*SETUP B: EMA 50 PULLBACK SELL\*\*\
+\
+Required conditions:\
+\- EMA 9 < EMA 21.\
+\- EMA 21 < EMA 50.\
+\- EMA 50 < EMA 200.\
+\- Price approaches EMA 50 within 0.5 ATR.\
+\- Bearish rejection or bearish recovery candle forms.\
+\- Candle closes below EMA 21.\
+\- ADX(14) is at least 20.\
+\
+Entry: SELL on the next available tick.\
+\
+\*\*SETUP C: BEARISH BREAKOUT SELL\*\*\
+\
+Required conditions:\
+\- Bearish EMA alignment.\
+\- Price closes below the latest confirmed swing low.\
+\- Breakout candle has a bearish real body.\
+\- Breakout body is at least 0.5 ATR.\
+\- ADX(14) is at least 20.\
+\- Price is not excessively extended below EMA 21.\
+\
+Entry: SELL on the next available tick after confirmation.\
+\
+\*\*SETUP D: PREDICTIVE CRASH SPIKE SELL\*\*\
+\
+Required conditions:\
+\- Predictive spike score >= 90/100.\
+\- EMA 9 < EMA 21.\
+\- EMA 21 < EMA 50.\
+\- Moving-average trend is bearish.\
+\- No actual downward spike has already occurred on the signal candle.\
+\- No opposite trend confirmation exists.\
+\
+Entry: SELL immediately when the qualifying pre-spike signal is confirmed, subject to broker execution and duplicate protection.\
+\
+\# TASK 4 — IMPLEMENT THE ENTRY SCORE\
+\
+Create a separate entry score for normal trend setups.\
+\
+Calculate:\
+\- EMA 9/21 alignment: 20 points.\
+\- EMA 21/50 alignment: 15 points.\
+\- EMA 50/200 alignment: 15 points.\
+\- EMA slope confirmation: 10 points.\
+\- Valid pullback: 15 points.\
+\- Rejection or recovery candle: 15 points.\
+\- RSI momentum confirmation: 10 points.\
+\
+Classification:\
+\- 0–59: NO TRADE.\
+\- 60–79: NORMAL ENTRY.\
+\- 80–100: STRONG ENTRY.\
+\
+Create these inputs:\
+\
+\`InpAutoTrade = true\`\
+\`InpTradeNormalSignals = true\`\
+\`InpTradeStrongSignals = true\`\
+\`InpEnableSpikeEntries = true\`\
+\`InpMinimumEntryScore = 60\`\
+\`InpMinimumSpikeScore = 90\`\
+\`InpMinimumADX = 20\`\
+\
+Keep the normal entry score separate from the predictive spike score.\
+\
+\# TASK 5 — MAKE SURE VALID SIGNALS ACTUALLY OPEN TRADES\
+\
+Implement a dedicated function:\
+\
+\`DoExecuteTrade()\`\
+\
+Call this function whenever an eligible entry signal is generated.\
+\
+Inside this function:\
+\
+1\. Check that InpAutoTrade is enabled.\
+2\. Check terminal automated trading permissions.\
+3\. Check EA trading permissions.\
+4\. Check the symbol trading mode.\
+5\. Check that the direction is allowed.\
+6\. Check that no position already exists for this symbol and EA magic number.\
+7\. Calculate valid volume using broker symbol properties.\
+8\. Calculate Stop Loss using ATR(14).\
+9\. Check available margin.\
+10\. Run OrderCheck.\
+11\. Send the order using native MqlTradeRequest and OrderSend.\
+12\. Inspect the broker return code.\
+13\. Confirm actual deal execution.\
+14\. Record the deal ticket and entry price.\
+\
+Use:\
+\- MqlTradeRequest.\
+\- MqlTradeResult.\
+\- ZeroMemory.\
+\- OrderCheck.\
+\- OrderSend.\
+\
+Do not use OrderSend's Boolean return value alone to determine whether a trade opened.\
+\
+Support broker filling modes and safe IOC/RETURN fallback where supported.\
+\
+\# TASK 6 — MAKE ENTRY TIMING RELIABLE\
+\
+For normal trend entries:\
+\- Confirm conditions using the last completed candle.\
+\- Execute on the first available tick of the next candle.\
+\
+For predictive spike entries:\
+\- Monitor live tick conditions.\
+\- Execute when the qualifying pre-spike score reaches 90/100 and all mandatory filters pass.\
+\- Do not wait for the spike to happen.\
+\
+Maintain a pending execution state if a temporary broker rejection occurs.\
+\
+Refresh prices and retry safely while the signal remains valid.\
+\
+Never open duplicate orders from the same signal.\
+\
+\# TASK 7 — STOP LOSS AND POSITION MANAGEMENT\
+\
+Set initial Stop Loss at 2 × ATR(14) from the actual entry price.\
+\
+Normalize all prices and volumes to the broker's symbol specifications.\
+\
+Keep:\
+\- Existing spike-based exit logic.\
+\- Existing candle-based exit logic.\
+\- Daily loss limit.\
+\- Daily profit target.\
+\- Three consecutive loss protection.\
+\- No martingale.\
+\- No grid.\
+\- No averaging down.\
+\
+Use one open position per symbol and EA magic number by default.\
+\
+\# TASK 8 — REMOVE UNINTENDED TRADE BLOCKERS\
+\
+Inspect existing source code for:\
+\- Filters that contradict the new entry rules.\
+\- Incorrect symbol recognition.\
+\- Incorrect EMA buffer indexing.\
+\- Incorrect candle indexing.\
+\- New-candle logic that prevents execution.\
+\- Five-candle arrow spacing incorrectly blocking trades.\
+\- Spike detector incorrectly waiting until after a spike.\
+\- Invalid stop-loss calculations.\
+\- Invalid filling modes.\
+\- Incorrect lot normalization.\
+\- Duplicate trade locks that never reset.\
+\- Auto-trading inputs incorrectly defaulting to OFF.\
+\
+The five-candle arrow spacing rule must control arrow plotting, not automatically prevent valid independent trade setups.\
+\
+A chart arrow is not proof that an order was executed. Connect the signal engine directly to the trade execution engine.\
+\
+\# TASK 9 — ADD JOURNAL DIAGNOSTICS\
+\
+Log every attempted trade in the MT5 Experts Journal.\
+\
+Include:\
+\- Symbol.\
+\- Direction.\
+\- Entry setup name.\
+\- Entry score.\
+\- Predictive spike score.\
+\- EMA values.\
+\- ADX.\
+\- ATR.\
+\- Entry price.\
+\- Stop Loss.\
+\- OrderCheck result.\
+\- OrderSend result.\
+\- Broker retcode.\
+\- Actual deal ticket.\
+\- Exact rejection reason.\
+\
+Do not display diagnostic text or detection stages on the chart.\
+\
+Only notify the user after a broker-confirmed execution.\
+\
+\# TASK 10 — REQUIRED TESTS\
+\
+Test each setup separately:\
+\
+1\. Boom EMA 9/21 pullback BUY.\
+2\. Boom EMA 50 pullback BUY.\
+3\. Boom bullish breakout BUY.\
+4\. Boom predictive spike BUY.\
+5\. Crash EMA 9/21 pullback SELL.\
+6\. Crash EMA 50 pullback SELL.\
+7\. Crash bearish breakout SELL.\
+8\. Crash predictive spike SELL.\
+\
+Also test:\
+\- Sideways market.\
+\- Incorrect EMA alignment.\
+\- Insufficient margin.\
+\- Invalid volume.\
+\- Invalid stop distance.\
+\- Broker order rejection.\
+\- Duplicate signal prevention.\
+\- EA restart recovery.\
+\
+\## FINAL DELIVERY INSTRUCTIONS\
+\
+Modify the actual existing EA source code.\
+\
+Do not return a strategy explanation.\
+\
+Do not return pseudocode.\
+\
+Do not leave TODO comments or unfinished functions.\
+\
+Deliver the complete compilable MQL5 source code.\
+\
+If compilation fails, fix the errors before delivering.\
+\
+Do not claim that live trading works unless successful broker execution has actually been verified.\
+\
+COPYRIGHT: DAQUESTAR.\
+
+**One important setting:** This prompt sets automatic trading to ON in the EA inputs. You must still enable Algo Trading in MT5 and ensure the broker permits trading on the selected symbol. Test on a demo account first.
+
+Reload response
